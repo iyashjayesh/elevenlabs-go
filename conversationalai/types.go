@@ -1,5 +1,12 @@
 package conversationalai
 
+import (
+	"net/http"
+	"time"
+
+	"github.com/gorilla/websocket"
+)
+
 type AgentChatResponsePartType string
 
 const (
@@ -39,12 +46,12 @@ type AudioChunkEvent struct {
 }
 
 type ConversationInitiationClientData struct {
-	Type                         string                 `json:"type"`
-	CustomLLMExtraBody           map[string]interface{} `json:"custom_llm_extra_body,omitempty"`
-	ConversationConfigOverride   map[string]interface{} `json:"conversation_config_override,omitempty"`
-	DynamicVariables             map[string]interface{} `json:"dynamic_variables,omitempty"`
-	SourceInfo                   *SourceInfo            `json:"source_info,omitempty"`
-	UserID                       string                 `json:"user_id,omitempty"`
+	Type                       string                 `json:"type"`
+	CustomLLMExtraBody         map[string]interface{} `json:"custom_llm_extra_body,omitempty"`
+	ConversationConfigOverride map[string]interface{} `json:"conversation_config_override,omitempty"`
+	DynamicVariables           map[string]interface{} `json:"dynamic_variables,omitempty"`
+	SourceInfo                 *SourceInfo            `json:"source_info,omitempty"`
+	UserID                     string                 `json:"user_id,omitempty"`
 }
 
 type SourceInfo struct {
@@ -58,9 +65,9 @@ type ServerEvent struct {
 }
 
 type AudioEventAlignment struct {
-	Chars             []string `json:"chars"`
-	CharStartTimesMs  []int    `json:"char_start_times_ms"`
-	CharDurationsMs   []int    `json:"char_durations_ms"`
+	Chars            []string `json:"chars"`
+	CharStartTimesMs []int    `json:"char_start_times_ms"`
+	CharDurationsMs  []int    `json:"char_durations_ms"`
 }
 
 type AudioEvent struct {
@@ -91,8 +98,8 @@ type InterruptionEvent struct {
 }
 
 type PingEvent struct {
-	PingMs  *int   `json:"ping_ms,omitempty"`
-	EventID int    `json:"event_id"`
+	PingMs  *int `json:"ping_ms,omitempty"`
+	EventID int  `json:"event_id"`
 }
 
 type PongEvent struct {
@@ -108,15 +115,15 @@ type ClientToolCallEvent struct {
 
 // Wrapping struct for raw message decoding
 type RawServerMessage struct {
-	Type                               string                         `json:"type"`
-	ConversationInitiationMetadataEvent map[string]interface{}       `json:"conversation_initiation_metadata_event,omitempty"`
-	AudioEvent                         *AudioEvent                    `json:"audio_event,omitempty"`
-	AgentResponseEvent                 *AgentResponseEvent            `json:"agent_response_event,omitempty"`
-	TextResponsePart                   *TextResponsePart              `json:"text_response_part,omitempty"`
-	UserTranscriptionEvent             *UserTranscriptionEvent        `json:"user_transcription_event,omitempty"`
-	InterruptionEvent                  *InterruptionEvent             `json:"interruption_event,omitempty"`
-	PingEvent                          *PingEvent                     `json:"ping_event,omitempty"`
-	ClientToolCall                     *ClientToolCallEvent           `json:"client_tool_call,omitempty"`
+	Type                                string                  `json:"type"`
+	ConversationInitiationMetadataEvent map[string]interface{}  `json:"conversation_initiation_metadata_event,omitempty"`
+	AudioEvent                          *AudioEvent             `json:"audio_event,omitempty"`
+	AgentResponseEvent                  *AgentResponseEvent     `json:"agent_response_event,omitempty"`
+	TextResponsePart                    *TextResponsePart       `json:"text_response_part,omitempty"`
+	UserTranscriptionEvent              *UserTranscriptionEvent `json:"user_transcription_event,omitempty"`
+	InterruptionEvent                   *InterruptionEvent      `json:"interruption_event,omitempty"`
+	PingEvent                           *PingEvent              `json:"ping_event,omitempty"`
+	ClientToolCall                      *ClientToolCallEvent    `json:"client_tool_call,omitempty"`
 }
 
 // Config for initiating the conversation
@@ -128,4 +135,26 @@ type ConversationConfig struct {
 	ExtraBody                  map[string]interface{}
 	ConversationConfigOverride map[string]interface{}
 	DynamicVariables           map[string]interface{}
+
+	// BaseURL is the ElevenLabs API host the conversation connects to, such
+	// as one of the BaseURL constants or a proxy in front of the API. An
+	// https or http URL is dialled as wss or ws, and any path on it is kept,
+	// so "https://proxy.example.com/elevenlabs" connects to
+	// "wss://proxy.example.com/elevenlabs/v1/convai/conversation".
+	// Empty means BaseURLProduction.
+	BaseURL string
+
+	// Headers are sent with the WebSocket handshake, for example to
+	// authenticate with a proxy. The xi-api-key header is always set from
+	// the API key passed to NewConversation and cannot be overridden here.
+	Headers http.Header
+
+	// HandshakeTimeout bounds how long StartSession waits to connect.
+	// Zero keeps the dialer's own timeout (45 seconds for the default dialer).
+	HandshakeTimeout time.Duration
+
+	// Dialer opens the WebSocket connection, for a custom proxy, TLS
+	// configuration or network dialer. Nil means websocket.DefaultDialer.
+	// It is copied, never modified.
+	Dialer *websocket.Dialer
 }

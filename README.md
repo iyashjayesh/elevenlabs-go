@@ -94,6 +94,40 @@ func main() {
 }
 ```
 
+## Connection settings
+
+By default a conversation connects to `wss://api.elevenlabs.io`. `ConversationConfig` can change that:
+
+```go
+config := &conversationalai.ConversationConfig{
+    AgentID: agentID,
+
+    // A regional or data-residency host. Also accepts your own proxy;
+    // any path on it is kept: https://proxy.example.com/elevenlabs
+    BaseURL: conversationalai.BaseURLProductionEU,
+
+    // Extra headers on the WebSocket handshake, e.g. for a proxy.
+    // xi-api-key always comes from the key passed to NewConversation.
+    Headers: http.Header{"X-Proxy-Token": {proxyToken}},
+
+    // Give up connecting after this long (default 45s).
+    HandshakeTimeout: 10 * time.Second,
+
+    // Custom proxy, TLS or network dialer. Nil uses websocket.DefaultDialer.
+    Dialer: &websocket.Dialer{Proxy: http.ProxyURL(corporateProxy)},
+}
+```
+
+| Constant | Host |
+| --- | --- |
+| `BaseURLProduction` (default) | `api.elevenlabs.io` |
+| `BaseURLProductionUS` | `api.us.elevenlabs.io` |
+| `BaseURLProductionEU` | `api.eu.residency.elevenlabs.io` |
+| `BaseURLProductionIndia` | `api.in.residency.elevenlabs.io` |
+| `BaseURLProductionSingapore` | `api.sg.residency.elevenlabs.io` |
+
+An `https` base URL is dialled as `wss`, and `http` as `ws`, the same way the official Python SDK derives its WebSocket URL.
+
 ## License
 
 MIT License. See `LICENSE` for more information.
