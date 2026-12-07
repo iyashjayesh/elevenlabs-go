@@ -39,12 +39,12 @@ type AudioChunkEvent struct {
 }
 
 type ConversationInitiationClientData struct {
-	Type                         string                 `json:"type"`
-	CustomLLMExtraBody           map[string]interface{} `json:"custom_llm_extra_body,omitempty"`
-	ConversationConfigOverride   map[string]interface{} `json:"conversation_config_override,omitempty"`
-	DynamicVariables             map[string]interface{} `json:"dynamic_variables,omitempty"`
-	SourceInfo                   *SourceInfo            `json:"source_info,omitempty"`
-	UserID                       string                 `json:"user_id,omitempty"`
+	Type                       string                 `json:"type"`
+	CustomLLMExtraBody         map[string]interface{} `json:"custom_llm_extra_body,omitempty"`
+	ConversationConfigOverride map[string]interface{} `json:"conversation_config_override,omitempty"`
+	DynamicVariables           map[string]interface{} `json:"dynamic_variables,omitempty"`
+	SourceInfo                 *SourceInfo            `json:"source_info,omitempty"`
+	UserID                     string                 `json:"user_id,omitempty"`
 }
 
 type SourceInfo struct {
@@ -58,9 +58,9 @@ type ServerEvent struct {
 }
 
 type AudioEventAlignment struct {
-	Chars             []string `json:"chars"`
-	CharStartTimesMs  []int    `json:"char_start_times_ms"`
-	CharDurationsMs   []int    `json:"char_durations_ms"`
+	Chars            []string `json:"chars"`
+	CharStartTimesMs []int    `json:"char_start_times_ms"`
+	CharDurationsMs  []int    `json:"char_durations_ms"`
 }
 
 type AudioEvent struct {
@@ -91,8 +91,8 @@ type InterruptionEvent struct {
 }
 
 type PingEvent struct {
-	PingMs  *int   `json:"ping_ms,omitempty"`
-	EventID int    `json:"event_id"`
+	PingMs  *int `json:"ping_ms,omitempty"`
+	EventID int  `json:"event_id"`
 }
 
 type PongEvent struct {
@@ -108,15 +108,15 @@ type ClientToolCallEvent struct {
 
 // Wrapping struct for raw message decoding
 type RawServerMessage struct {
-	Type                               string                         `json:"type"`
-	ConversationInitiationMetadataEvent map[string]interface{}       `json:"conversation_initiation_metadata_event,omitempty"`
-	AudioEvent                         *AudioEvent                    `json:"audio_event,omitempty"`
-	AgentResponseEvent                 *AgentResponseEvent            `json:"agent_response_event,omitempty"`
-	TextResponsePart                   *TextResponsePart              `json:"text_response_part,omitempty"`
-	UserTranscriptionEvent             *UserTranscriptionEvent        `json:"user_transcription_event,omitempty"`
-	InterruptionEvent                  *InterruptionEvent             `json:"interruption_event,omitempty"`
-	PingEvent                          *PingEvent                     `json:"ping_event,omitempty"`
-	ClientToolCall                     *ClientToolCallEvent           `json:"client_tool_call,omitempty"`
+	Type                                string                  `json:"type"`
+	ConversationInitiationMetadataEvent map[string]interface{}  `json:"conversation_initiation_metadata_event,omitempty"`
+	AudioEvent                          *AudioEvent             `json:"audio_event,omitempty"`
+	AgentResponseEvent                  *AgentResponseEvent     `json:"agent_response_event,omitempty"`
+	TextResponsePart                    *TextResponsePart       `json:"text_response_part,omitempty"`
+	UserTranscriptionEvent              *UserTranscriptionEvent `json:"user_transcription_event,omitempty"`
+	InterruptionEvent                   *InterruptionEvent      `json:"interruption_event,omitempty"`
+	PingEvent                           *PingEvent              `json:"ping_event,omitempty"`
+	ClientToolCall                      *ClientToolCallEvent    `json:"client_tool_call,omitempty"`
 }
 
 // Config for initiating the conversation

@@ -25,20 +25,20 @@ type Callbacks struct {
 }
 
 type Conversation struct {
-	agentID         string
-	userID          string
-	requiresAuth    bool
-	config          *ConversationConfig
-	clientTools     *ClientTools
-	audioInterface  AudioInterface
-	callbacks       Callbacks
-	apiKey          string
+	agentID        string
+	userID         string
+	requiresAuth   bool
+	config         *ConversationConfig
+	clientTools    *ClientTools
+	audioInterface AudioInterface
+	callbacks      Callbacks
+	apiKey         string
 
-	conn     *websocket.Conn
-	done     chan struct{}
-	endOnce  sync.Once
-	writeCh  chan interface{}
-	
+	conn    *websocket.Conn
+	done    chan struct{}
+	endOnce sync.Once
+	writeCh chan interface{}
+
 	lastInterruptID int64
 }
 
@@ -255,7 +255,7 @@ func (c *Conversation) handleServerMessage(raw RawServerMessage) {
 
 func (c *Conversation) executeClientTool(call ClientToolCallEvent) {
 	result, err := c.clientTools.Handle(call.ToolName, call.Parameters)
-	
+
 	resp := ClientToolResultEvent{
 		Type:       "client_tool_result",
 		ToolCallID: call.ToolCallID,
