@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"strings"
 	"sync"
 	"sync/atomic"
 
@@ -72,14 +73,27 @@ func NewConversation(
 
 // StartSession connects to the websocket and starts the conversation.
 func (c *Conversation) StartSession() error {
-	wsURL := c.getWSSUrl()
-
-	headers := http.Header{}
-	if c.apiKey != "" {
-		headers.Add("xi-api-key", c.apiKey)
+	wsURL, err := c.getWSSUrl()
+	if err != nil {
+		return err
 	}
 
-	conn, _, err := websocket.DefaultDialer.Dial(wsURL, headers)
+	headers := c.config.Headers.Clone()
+	if headers == nil {
+		headers = http.Header{}
+	}
+	// Delete by hand rather than with Del: a header map built as a literal
+	// can hold a non-canonical key such as "xi-api-key" that Del would miss.
+	for k := range headers {
+		if strings.EqualFold(k, "xi-api-key") {
+			delete(headers, k)
+		}
+	}
+	if c.apiKey != "" {
+		headers.Set("xi-api-key", c.apiKey)
+	}
+
+	conn, _, err := c.dialer().Dial(wsURL, headers)
 	if err != nil {
 		return fmt.Errorf("failed to connect to websocket: %w", err)
 	}
@@ -152,17 +166,27 @@ func (c *Conversation) SendUserMessage(text string) {
 	c.writeCh <- msg
 }
 
-func (c *Conversation) getWSSUrl() string {
-	u := url.URL{
-		Scheme:   "wss",
-		Host:     "api.elevenlabs.io",
-		Path:     "/v1/convai/conversation",
-		RawQuery: fmt.Sprintf("agent_id=%s", c.agentID),
-	}
+// getWSSUrl builds the conversation WebSocket URL from config.BaseURL.
+func (c *Conversation) getWSSUrl() (string, error) {
+	query := url.Values{"agent_id": {c.agentID}}
 	if c.config.Environment != "" {
-		u.RawQuery += "&environment=" + c.config.Environment
+		query.Set("environment", c.config.Environment)
 	}
-	return u.String()
+	return buildWSURL(c.config.BaseURL, conversationPath, query)
+}
+
+// dialer returns a copy of config.Dialer, or of websocket.DefaultDialer when
+// none is set, with config.HandshakeTimeout applied. Copying keeps a shared
+// dialer, and the package-level default, unchanged.
+func (c *Conversation) dialer() *websocket.Dialer {
+	d := *websocket.DefaultDialer
+	if c.config.Dialer != nil {
+		d = *c.config.Dialer
+	}
+	if c.config.HandshakeTimeout > 0 {
+		d.HandshakeTimeout = c.config.HandshakeTimeout
+	}
+	return &d
 }
 
 func (c *Conversation) readPump() {

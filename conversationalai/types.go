@@ -1,5 +1,12 @@
 package conversationalai
 
+import (
+	"net/http"
+	"time"
+
+	"github.com/gorilla/websocket"
+)
+
 type AgentChatResponsePartType string
 
 const (
@@ -128,4 +135,26 @@ type ConversationConfig struct {
 	ExtraBody                  map[string]interface{}
 	ConversationConfigOverride map[string]interface{}
 	DynamicVariables           map[string]interface{}
+
+	// BaseURL is the ElevenLabs API host the conversation connects to, such
+	// as one of the BaseURL constants or a proxy in front of the API. An
+	// https or http URL is dialled as wss or ws, and any path on it is kept,
+	// so "https://proxy.example.com/elevenlabs" connects to
+	// "wss://proxy.example.com/elevenlabs/v1/convai/conversation".
+	// Empty means BaseURLProduction.
+	BaseURL string
+
+	// Headers are sent with the WebSocket handshake, for example to
+	// authenticate with a proxy. The xi-api-key header is always set from
+	// the API key passed to NewConversation and cannot be overridden here.
+	Headers http.Header
+
+	// HandshakeTimeout bounds how long StartSession waits to connect.
+	// Zero keeps the dialer's own timeout (45 seconds for the default dialer).
+	HandshakeTimeout time.Duration
+
+	// Dialer opens the WebSocket connection, for a custom proxy, TLS
+	// configuration or network dialer. Nil means websocket.DefaultDialer.
+	// It is copied, never modified.
+	Dialer *websocket.Dialer
 }
